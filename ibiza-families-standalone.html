@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ibiza Families</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Karla:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Karla', sans-serif;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            background-color: #ffffff;
+            padding-bottom: 100px;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #9BB33E;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+        }
+        
+        .logo {
+            height: 32px;
+        }
+        
+        .esp-button {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .search-container {
+            padding: 0 16px 16px 16px;
+        }
+        
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: #888888;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 16px;
+        }
+        
+        /* Hero Carousel */
+        .hero-carousel {
+            position: relative;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        
+        .carousel-container {
+            display: flex;
+            height: 100%;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .carousel-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .monte-carlo-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, rgba(135, 206, 235, 0.4) 0%, rgba(255, 182, 193, 0.4) 100%);
+        }
+        
+        .carousel-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 32px;
+        }
+        
+        .carousel-title {
+            color: #000000;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        
+        .carousel-subtitle {
+            color: #000000;
+            font-size: 19px;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+        
+        .carousel-dots {
+            position: absolute;
+            bottom: 12px;
+            right: 16px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .carousel-dot.active {
+            background-color: rgba(255, 255, 255, 1);
+        }
+        
+        /* Grid Section */
+        .grid-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .grid-item {
+            height: 128px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 16px;
+        }
+        
+        .grid-item.food-spots {
+            background: radial-gradient(circle, rgba(204,149,192,0.6), rgba(219,212,180,0.6), rgba(122,161,210,0.6));
+        }
+        
+        .grid-item.activities {
+            background: radial-gradient(circle, rgba(204,149,192,0.6), rgba(219,212,180,0.6), rgba(122,161,210,0.6));
+        }
+        
+        .grid-title {
+            color: #000000;
+            font-size: 19px;
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        
+        .grid-subtitle {
+            color: #000000;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        /* Tools Carousel */
+        .tools-carousel {
+            position: relative;
+            height: 160px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        
+        .tools-container {
+            display: flex;
+            height: 100%;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .tools-slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(to top, rgba(204,149,192,0.6), rgba(219,212,180,0.6), rgba(122,161,210,0.6));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+        }
+        
+        .tools-title {
+            color: #000000;
+            font-size: 19px;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        
+        .tools-subtitle {
+            color: #000000;
+            font-size: 19px;
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        
+        .tools-button {
+            background-color: #B597C1;
+            color: #0A0A0A;
+            padding: 12px 24px;
+            border-radius: 1000px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 400;
+            text-transform: uppercase;
+            font-family: 'Roboto', sans-serif;
+            border: none;
+            cursor: pointer;
+        }
+        
+        /* Map Buttons */
+        .map-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .map-button {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 80px;
+            gap: 8px;
+        }
+        
+        .map-button-icon {
+            width: 32px;
+            height: 32px;
+            fill: #ffffff;
+        }
+        
+        .map-button-text {
+            font-size: 15px;
+            font-weight: 400;
+        }
+        
+        /* Interactive Map */
+        .map-container {
+            height: 320px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .playground-count {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 10;
+        }
+        
+        /* Explore Section */
+        .explore-section {
+            background-color: #000000;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .explore-header {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        
+        .explore-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .explore-button {
+            background-color: #333333;
+            border: 1px solid #B597C1;
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .explore-icon {
+            width: 32px;
+            height: 32px;
+            fill: #F5AEDD;
+        }
+        
+        .explore-text {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        /* Floating Navigation */
+        .floating-nav {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background-color: #B597C1;
+            border-radius: 50px;
+            padding: 12px 24px;
+            box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+        
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: #ffffff;
+        }
+        
+        .nav-item.home {
+            color: #000000;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .nav-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 12px;
+            }
+            
+            .hero-carousel {
+                height: 180px;
+            }
+            
+            .map-container {
+                height: 280px;
+            }
+        }
+        
+        /* Touch and Interaction */
+        .carousel-container,
+        .tools-container {
+            touch-action: pan-y;
+        }
+        
+        .clickable {
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        
+        .clickable:hover {
+            opacity: 0.9;
+        }
+        
+        /* Hide scrollbars */
+        .carousel-container::-webkit-scrollbar,
+        .tools-container::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <nav class="navbar">
+                <a href="/">
+                    <img src="https://c.animaapp.com/mfpf3zdpNRfUXi/assets/7.png" alt="Ibiza Families" class="logo">
+                </a>
+                <a href="/espanol" class="esp-button">ESP</a>
+            </nav>
+            
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <input type="text" class="search-input" placeholder="Search">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Carousel -->
+            <div class="hero-carousel">
+                <div class="carousel-container" id="heroCarousel">
+                    <div class="carousel-slide">
+                        <img src="https://c.animaapp.com/mfpf3zdpNRfUXi/img/27.jpg" alt="Ferry to Formentera" class="carousel-image">
+                        <div class="monte-carlo-gradient"></div>
+                        <div class="carousel-text">
+                            <h3 class="carousel-title">September Family Favorites</h3>
+                            <h4 class="carousel-subtitle">Plan #27: Ferry excursion to Formentera!</h4>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://c.animaapp.com/mfpf3zdpNRfUXi/img/23.jpg" alt="Parco's Boho Pool" class="carousel-image">
+                        <div class="monte-carlo-gradient"></div>
+                        <div class="carousel-text">
+                            <h3 class="carousel-title">September Family Favorites</h3>
+                            <h4 class="carousel-subtitle">Plan #23: Glam at Parco's Boho pool</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="heroDots">
+                    <div class="carousel-dot active" data-slide="0"></div>
+                    <div class="carousel-dot" data-slide="1"></div>
+                </div>
+            </div>
+
+            <!-- Grid Section -->
+            <div class="grid-section">
+                <a href="/eatmaps" class="grid-item food-spots">
+                    <div class="grid-title">All Best Family Food</div>
+                    <div class="grid-subtitle">SPOTS</div>
+                </a>
+                <a href="/plans" class="grid-item activities">
+                    <div class="grid-title">Top 100 Family Plans</div>
+                    <div class="grid-subtitle">ACTIVITIES</div>
+                </a>
+            </div>
+
+            <!-- Tools Carousel -->
+            <div class="tools-carousel">
+                <div class="tools-container" id="toolsCarousel">
+                    <div class="tools-slide">
+                        <h3 class="tools-title">Family Tools</h3>
+                        <p class="tools-subtitle">To find your Ibiza babysitter...</p>
+                        <a href="/babysitters-ibiza" class="tools-button">Ibiza Babysitters</a>
+                    </div>
+                    <div class="tools-slide">
+                        <h3 class="tools-title">Family Tools</h3>
+                        <p class="tools-subtitle">For picky eaters...</p>
+                        <a href="/fooddai" class="tools-button">Our Kids Food AI</a>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="toolsDots">
+                    <div class="carousel-dot active" data-slide="0"></div>
+                    <div class="carousel-dot" data-slide="1"></div>
+                </div>
+            </div>
+
+            <!-- Map Buttons -->
+            <div class="map-buttons">
+                <a href="/eatmaps" class="map-button">
+                    <svg class="map-button-icon" viewBox="0 0 24 24">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="4" fill="black"/>
+                        <path d="M12 7v6M9 10h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="map-button-text">Eat Map</span>
+                </a>
+                <a href="/map-spots" class="map-button">
+                    <svg class="map-button-icon" viewBox="0 0 24 24">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="4" fill="black"/>
+                        <path d="M9 9l6 6M15 9l-6 6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="map-button-text">Play Map</span>
+                </a>
+            </div>
+
+            <!-- Interactive Map -->
+            <div class="map-container">
+                <div class="map-placeholder" id="mapContainer">
+                    <div>Interactive Map Loading...</div>
+                </div>
+                <div class="playground-count" id="playgroundCount">Loading playgrounds...</div>
+            </div>
+
+            <!-- Explore Section -->
+            <div class="explore-section">
+                <h2 class="explore-header">ONE APP ALL FAMILY: PLAYGROUNDS, SCHOOLS, BABYSITTERS, ACTIVITIES, FOOD & TOOLS</h2>
+                <div class="explore-buttons">
+                    <a href="/english" class="explore-button">
+                        <svg class="explore-icon" viewBox="0 0 24 24">
+                            <path d="M16 7c0 2.2-1.8 4-4 4s-4-1.8-4-4 1.8-4 4-4 4 1.8 4 4z"/>
+                            <path d="M12 14c-3.3 0-6 2.7-6 6h12c0-3.3-2.7-6-6-6z"/>
+                        </svg>
+                        <span class="explore-text">Explore more...</span>
+                    </a>
+                    <a href="/espanol" class="explore-button">
+                        <svg class="explore-icon" viewBox="0 0 24 24">
+                            <path d="M16 7c0 2.2-1.8 4-4 4s-4-1.8-4-4 1.8-4 4-4 4 1.8 4 4z"/>
+                            <path d="M12 14c-3.3 0-6 2.7-6 6h12c0-3.3-2.7-6-6-6z"/>
+                        </svg>
+                        <span class="explore-text">Explora más...</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Navigation -->
+        <nav class="floating-nav">
+            <div class="nav-items">
+                <a href="/" class="nav-item home">
+                    <svg class="nav-icon" viewBox="0 0 260 260" fill="currentColor">
+                        <path d="M130 32.5l-84.5 135.417 18.417 11.483 11.917-19.067v67.167h43.333v-54.167h21.667v54.167h43.333v-67.275l11.917 19.175 18.417-11.483-84.5-135.417zM140.833 151.667h-21.667v-21.667h21.667v21.667z"/>
+                    </svg>
+                    <span class="nav-text">Home</span>
+                </a>
+                <a href="/maps" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 260 260" fill="currentColor">
+                        <path d="M54.167 216.667h151.667v21.667h-151.667v-21.667zM130 75.833c-11.917 0-21.667 9.75-21.667 21.667s9.75 21.667 21.667 21.667c11.966 0 21.667-9.7 21.667-21.667s-9.7-21.667-21.667-21.667v0zM130 21.667c35.425 0 75.833 26.65 75.833 77.458 0 33.8-25.242 69.442-75.833 106.708-50.592-37.267-75.833-72.908-75.833-106.708 0-50.808 40.408-77.458 75.833-77.458z"/>
+                    </svg>
+                    <span class="nav-text">Maps</span>
+                </a>
+                <a href="/favorites" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span class="nav-text">Favorites</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="1"/>
+                        <circle cx="19" cy="12" r="1"/>
+                        <circle cx="5" cy="12" r="1"/>
+                    </svg>
+                    <span class="nav-text">Navigation</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // App Configuration
+        const APP_CONFIG = {
+            heroSlides: [
+                {
+                    image: "https://c.animaapp.com/mfpf3zdpNRfUXi/img/27.jpg",
+                    title: "September Family Favorites",
+                    subtitle: "Plan #27: Ferry excursion to Formentera!",
+                    url: "/plans/i/90174630/27-ferry-excursion-to-formentera"
+                },
+                {
+                    image: "https://c.animaapp.com/mfpf3zdpNRfUXi/img/23.jpg",
+                    title: "September Family Favorites",
+                    subtitle: "Plan #23: Glam at Parco's Boho pool",
+                    url: "/plans/i/90174630/23-chill-swim-glamp-parco-ibizas-boho-pool"
+                }
+            ],
+            toolsSlides: [
+                {
+                    title: "Family Tools",
+                    subtitle: "To find your Ibiza babysitter...",
+                    buttonText: "Ibiza Babysitters",
+                    url: "/babysitters-ibiza"
+                },
+                {
+                    title: "Family Tools",
+                    subtitle: "For picky eaters...",
+                    buttonText: "Our Kids Food AI",
+                    url: "/fooddai"
+                }
+            ]
+        };
+
+        // Hero Carousel Functionality
+        let heroCurrentSlide = 0;
+        const heroCarousel = document.getElementById('heroCarousel');
+        const heroDots = document.getElementById('heroDots');
+
+        function updateHeroCarousel() {
+            const translateX = -heroCurrentSlide * 100;
+            heroCarousel.style.transform = `translateX(${translateX}%)`;
+            
+            // Update dots
+            const dots = heroDots.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === heroCurrentSlide);
+            });
+        }
+
+        function nextHeroSlide() {
+            heroCurrentSlide = (heroCurrentSlide + 1) % APP_CONFIG.heroSlides.length;
+            updateHeroCarousel();
+        }
+
+        // Auto-advance hero carousel every 4 seconds
+        setInterval(nextHeroSlide, 4000);
+
+        // Hero carousel touch handling
+        let heroTouchStartX = 0;
+        let heroTouchEndX = 0;
+
+        heroCarousel.addEventListener('touchstart', (e) => {
+            heroTouchStartX = e.changedTouches[0].screenX;
+        });
+
+        heroCarousel.addEventListener('touchend', (e) => {
+            heroTouchEndX = e.changedTouches[0].screenX;
+            handleHeroSwipe();
+        });
+
+        function handleHeroSwipe() {
+            const swipeThreshold = 50;
+            const diff = heroTouchStartX - heroTouchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next slide
+                    nextHeroSlide();
+                } else {
+                    // Swipe right - previous slide
+                    heroCurrentSlide = heroCurrentSlide === 0 ? APP_CONFIG.heroSlides.length - 1 : heroCurrentSlide - 1;
+                    updateHeroCarousel();
+                }
+            }
+        }
+
+        // Hero carousel dot clicks
+        heroDots.addEventListener('click', (e) => {
+            if (e.target.classList.contains('carousel-dot')) {
+                heroCurrentSlide = parseInt(e.target.dataset.slide);
+                updateHeroCarousel();
+            }
+        });
+
+        // Tools Carousel Functionality
+        let toolsCurrentSlide = 0;
+        const toolsCarousel = document.getElementById('toolsCarousel');
+        const toolsDots = document.getElementById('toolsDots');
+
+        function updateToolsCarousel() {
+            const translateX = -toolsCurrentSlide * 100;
+            toolsCarousel.style.transform = `translateX(${translateX}%)`;
+            
+            // Update dots
+            const dots = toolsDots.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === toolsCurrentSlide);
+            });
+        }
+
+        function nextToolsSlide() {
+            toolsCurrentSlide = (toolsCurrentSlide + 1) % APP_CONFIG.toolsSlides.length;
+            updateToolsCarousel();
+        }
+
+        // Auto-advance tools carousel every 2 seconds
+        setInterval(nextToolsSlide, 2000);
+
+        // Tools carousel touch handling
+        let toolsTouchStartX = 0;
+        let toolsTouchEndX = 0;
+
+        toolsCarousel.addEventListener('touchstart', (e) => {
+            toolsTouchStartX = e.changedTouches[0].screenX;
+        });
+
+        toolsCarousel.addEventListener('touchend', (e) => {
+            toolsTouchEndX = e.changedTouches[0].screenX;
+            handleToolsSwipe();
+        });
+
+        function handleToolsSwipe() {
+            const swipeThreshold = 50;
+            const diff = toolsTouchStartX - toolsTouchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next slide
+                    nextToolsSlide();
+                } else {
+                    // Swipe right - previous slide
+                    toolsCurrentSlide = toolsCurrentSlide === 0 ? APP_CONFIG.toolsSlides.length - 1 : toolsCurrentSlide - 1;
+                    updateToolsCarousel();
+                }
+            }
+        }
+
+        // Tools carousel dot clicks
+        toolsDots.addEventListener('click', (e) => {
+            if (e.target.classList.contains('carousel-dot')) {
+                toolsCurrentSlide = parseInt(e.target.dataset.slide);
+                updateToolsCarousel();
+            }
+        });
+
+        // Interactive Map with Playground Data
+        async function initializeMap() {
+            try {
+                const response = await fetch('https://raw.githubusercontent.com/GBNinon/playgroundsibiza/refs/heads/main/maps.json');
+                const playgrounds = await response.json();
+                
+                // Update playground count
+                document.getElementById('playgroundCount').textContent = `${playgrounds.length} Playgrounds`;
+                
+                // Initialize Leaflet map
+                const mapContainer = document.getElementById('mapContainer');
+                mapContainer.innerHTML = '<div id="leafletMap" style="width: 100%; height: 100%;"></div>';
+                
+                const map = L.map('leafletMap').setView([38.9067, 1.4206], 11);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                
+                // Add playground markers
+                playgrounds.forEach(playground => {
+                    const marker = L.marker([playground.latitude, playground.longitude])
+                        .addTo(map)
+                        .bindPopup(`
+                            <div style="padding: 8px;">
+                                <h3 style="font-weight: bold; margin-bottom: 4px;">${playground.name}</h3>
+                                ${playground.description ? `<p style="font-size: 14px; color: #666; margin-bottom: 8px;">${playground.description}</p>` : ''}
+                                <div style="font-size: 12px; color: #999;">
+                                    📍 ${playground.latitude.toFixed(4)}, ${playground.longitude.toFixed(4)}
+                                </div>
+                            </div>
+                        `);
+                });
+                
+                // Fit map to show all playgrounds
+                if (playgrounds.length > 0) {
+                    const group = new L.featureGroup(playgrounds.map(p => L.marker([p.latitude, p.longitude])));
+                    map.fitBounds(group.getBounds().pad(0.1));
+                }
+                
+            } catch (error) {
+                console.error('Error loading map:', error);
+                document.getElementById('playgroundCount').textContent = 'Map unavailable';
+            }
+        }
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Small delay to ensure Leaflet is loaded
+            setTimeout(initializeMap, 500);
+        });
+
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+
+        function showInstallPrompt() {
+            if (deferredPrompt) {
+                const installBanner = document.createElement('div');
+                installBanner.innerHTML = `
+                    <div style="position: fixed; bottom: 120px; left: 16px; right: 16px; background: #000; color: #fff; padding: 16px; border-radius: 8px; z-index: 200;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="font-weight: 600; margin-bottom: 4px;">Install Ibiza Families</h3>
+                                <p style="font-size: 14px; opacity: 0.8;">Add to your home screen for quick access</p>
+                            </div>
+                            <button onclick="installApp()" style="background: #B597C1; color: #000; padding: 8px 16px; border: none; border-radius: 4px; font-weight: 500;">Install</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(installBanner);
+            }
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
